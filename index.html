@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRODE Mundial 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white">
+
+<!-- ===== LOADER ===== -->
+<div id="loader" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-500"></div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div id="pagina-login" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 via-gray-900 to-gray-900">
+    <div class="w-full max-w-md">
+        <div class="bg-gray-800 border border-gray-700 rounded-lg p-8 shadow-2xl">
+            <div class="text-center mb-8">
+                <div style="font-size: 48px;" class="mb-2">🏆</div>
+                <h1 class="text-3xl font-bold">PRODE 2026</h1>
+                <p class="text-gray-400 mt-2">Pronóstica el Mundial</p>
+            </div>
+
+            <!-- TABS LOGIN/REGISTER -->
+            <div class="flex gap-2 mb-6 bg-gray-700 p-1 rounded">
+                <button onclick="mostrarLogin()" id="btn-login" class="flex-1 py-2 rounded font-bold bg-blue-600 transition">Login</button>
+                <button onclick="mostrarRegister()" id="btn-register" class="flex-1 py-2 rounded font-bold hover:bg-gray-600 transition">Registro</button>
+            </div>
+
+            <!-- FORMULARIO LOGIN -->
+            <form id="form-login" onsubmit="login(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2 font-bold">Email</label>
+                    <input type="email" id="login-email" placeholder="tu@email.com" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2 focus:outline-none focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2 font-bold">Contraseña</label>
+                    <input type="password" id="login-password" placeholder="••••••••" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2 focus:outline-none focus:border-blue-500" required>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 font-bold py-2 rounded transition">Iniciar Sesión</button>
+                <p id="login-error" class="text-red-500 text-sm hidden"></p>
+            </form>
+
+            <!-- FORMULARIO REGISTRO -->
+            <form id="form-register" onsubmit="register(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2 font-bold">Email</label>
+                    <input type="email" id="register-email" placeholder="tu@email.com" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2 focus:outline-none focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2 font-bold">Apodo</label>
+                    <input type="text" id="register-username" placeholder="Maradona10" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2 focus:outline-none focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2 font-bold">Contraseña</label>
+                    <input type="password" id="register-password" placeholder="••••••••" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2 focus:outline-none focus:border-blue-500" required>
+                </div>
+                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 font-bold py-2 rounded transition">Registrarse</button>
+                <p id="register-error" class="text-red-500 text-sm hidden"></p>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== APLICACIÓN PRINCIPAL ===== -->
+<div id="pagina-app" class="hidden">
+    <!-- NAVBAR -->
+    <nav class="bg-gray-800 border-b border-gray-700 sticky top-0 z-40 shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold flex items-center gap-2">
+                <span style="font-size: 28px;">🏆</span>
+                <span>PRODE 2026</span>
+            </div>
+            <div class="flex gap-4 items-center">
+                <button onclick="irAMisGrupos()" class="hover:text-blue-400 transition font-bold">📋 Mis Grupos</button>
+                <div class="text-sm text-gray-400" id="usuario-info"></div>
+                <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded transition font-bold">🚪 Salir</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- VISTA: MIS GRUPOS -->
+    <div id="vista-mis-grupos">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-4xl font-bold">Mis Grupos</h1>
+                <div class="flex gap-3">
+                    <button onclick="abrirModalUnirse()" class="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded font-bold transition">🔗 Unirse</button>
+                    <button onclick="abrirModalCrear()" class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded font-bold transition">➕ Crear</button>
+                </div>
+            </div>
+
+            <div id="grid-grupos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Se llena con JavaScript -->
+            </div>
+
+            <div id="sin-grupos" class="text-center py-16 hidden">
+                <p class="text-gray-400 text-lg mb-4">No tienes grupos aún</p>
+                <button onclick="abrirModalCrear()" class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded font-bold">Crear tu primer grupo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VISTA: DENTRO DEL GRUPO -->
+    <div id="vista-grupo" class="hidden">
+        <div class="container mx-auto px-4 py-8">
+            <button onclick="irAMisGrupos()" class="mb-6 text-blue-400 hover:text-blue-300 flex items-center gap-2 font-bold">
+                ← Volver a mis grupos
+            </button>
+
+            <div class="mb-8">
+                <h1 id="nombre-grupo" class="text-4xl font-bold mb-2">Grupo</h1>
+                <p class="text-gray-400">Código: <span id="codigo-grupo" class="font-mono bg-gray-800 px-3 py-1 rounded">ABC123</span></p>
+            </div>
+
+            <!-- TABS -->
+            <div class="flex gap-4 mb-8 border-b border-gray-700">
+                <button onclick="cambiarTab('tab-pronosticos')" id="btn-tab-pronosticos" class="pb-3 border-b-2 border-blue-500 font-bold">🎯 Pronósticos</button>
+                <button onclick="cambiarTab('tab-ranking')" id="btn-tab-ranking" class="pb-3 border-b-2 border-transparent hover:text-blue-400 font-bold">🏆 Ranking</button>
+                <button onclick="cambiarTab('tab-admin')" id="btn-tab-admin" class="pb-3 border-b-2 border-transparent hover:text-blue-400 font-bold hidden">⚙️ Admin</button>
+            </div>
+
+            <!-- TAB: PRONÓSTICOS -->
+            <div id="tab-pronosticos">
+                <h2 class="text-2xl font-bold mb-6">Pronósticos</h2>
+                <div id="lista-partidos" class="space-y-4">
+                    <!-- Se llena con JavaScript -->
+                </div>
+            </div>
+
+            <!-- TAB: RANKING -->
+            <div id="tab-ranking" class="hidden">
+                <h2 class="text-2xl font-bold mb-6">Ranking</h2>
+                <div class="bg-gray-800 border border-gray-700 rounded-lg overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-900 border-b border-gray-700">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-sm font-bold">Pos</th>
+                                <th class="px-6 py-4 text-left text-sm font-bold">Usuario</th>
+                                <th class="px-6 py-4 text-right text-sm font-bold">Puntos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-ranking" class="divide-y divide-gray-700">
+                            <!-- Se llena con JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB: ADMIN -->
+            <div id="tab-admin" class="hidden">
+                <h2 class="text-2xl font-bold mb-6">Administración</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- CARGAR RESULTADO -->
+                    <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+                        <h3 class="text-xl font-bold mb-4">⚽ Cargar Resultado</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2 font-bold">Partido</label>
+                                <select id="select-partido-admin" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2">
+                                    <option>Selecciona un partido</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-2">Goles Local</label>
+                                    <input type="number" id="goles-local-admin" placeholder="0" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-center">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-2">Goles Visitante</label>
+                                    <input type="number" id="goles-visitante-admin" placeholder="0" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-center">
+                                </div>
+                            </div>
+                            <button onclick="cargarResultado()" class="w-full bg-green-600 hover:bg-green-700 font-bold py-2 rounded transition">✅ Cargar</button>
+                        </div>
+                    </div>
+
+                    <!-- INVITAR -->
+                    <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+                        <h3 class="text-xl font-bold mb-4">👥 Invitar Miembros</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2 font-bold">Código</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="codigo-invitacion" disabled class="flex-1 bg-gray-700 border border-gray-600 rounded px-3 py-2 font-mono font-bold">
+                                    <button onclick="copiarCodigo()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded font-bold">📋 Copiar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL: CREAR GRUPO ===== -->
+<div id="modal-crear" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-gray-800 border border-gray-700 rounded-lg p-6 max-w-md w-full mx-4">
+        <h2 class="text-2xl font-bold mb-4">Crear Nuevo Grupo</h2>
+        <form onsubmit="crearGrupo(event)" class="space-y-4">
+            <div>
+                <label class="block text-sm text-gray-400 mb-2 font-bold">Nombre</label>
+                <input type="text" id="input-nombre-grupo" placeholder="Ej: PRODE AMIGOS" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2 focus:outline-none focus:border-blue-500" required>
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-2 font-bold">Descripción</label>
+                <textarea id="input-desc-grupo" placeholder="Descripción" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2 h-20 resize-none focus:outline-none focus:border-blue-500"></textarea>
+            </div>
+            <div class="flex gap-3">
+                <button type="button" onclick="cerrarModalCrear()" class="flex-1 bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded font-bold transition">Cancelar</button>
+                <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded font-bold transition">✅ Crear</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===== MODAL: UNIRSE ===== -->
+<div id="modal-unirse" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-gray-800 border border-gray-700 rounded-lg p-6 max-w-md w-full mx-4">
+        <h2 class="text-2xl font-bold mb-4">Unirse a un Grupo</h2>
+        <form onsubmit="unirseAlGrupo(event)" class="space-y-4">
+            <div>
+                <label class="block text-sm text-gray-400 mb-2 font-bold">Código de Invitación</label>
+                <input type="text" id="input-codigo-unirse" placeholder="ABC123XY" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2 text-center font-mono text-lg font-bold focus:outline-none focus:border-blue-500 uppercase" required>
+            </div>
+            <div class="flex gap-3">
+                <button type="button" onclick="cerrarModalUnirse()" class="flex-1 bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded font-bold transition">Cancelar</button>
+                <button type="submit" class="flex-1 bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded font-bold transition">✅ Unirse</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:3001/api';
+    let token = localStorage.getItem('token');
+    let usuarioActual = JSON.parse(localStorage.getItem('usuario') || '{}');
+    let grupoActual = null;
+    let tarjetaColores = ['from-blue-900 to-blue-800', 'from-red-900 to-red-800', 'from-green-900 to-green-800', 'from-purple-900 to-purple-800'];
+
+    // ===== INICIO =====
+    window.addEventListener('load', () => {
+        if (token) {
+            mostrarApp();
+            cargarGrupos();
+        } else {
+            mostrarLogin();
+        }
+    });
+
+    // ===== AUTENTICACIÓN =====
+    function mostrarLogin() {
+        document.getElementById('pagina-login').classList.remove('hidden');
+        document.getElementById('pagina-app').classList.add('hidden');
+        document.getElementById('form-login').classList.remove('hidden');
+        document.getElementById('form-register').classList.add('hidden');
+        document.getElementById('btn-login').classList.add('bg-blue-600');
+        document.getElementById('btn-register').classList.remove('bg-blue-600');
+    }
+
+    function mostrarRegister() {
+        document.getElementById('form-login').classList.add('hidden');
+        document.getElementById('form-register').classList.remove('hidden');
+        document.getElementById('btn-login').classList.remove('bg-blue-600');
+        document.getElementById('btn-register').classList.add('bg-blue-600');
+    }
+
+    async function login(e) {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+
+        mostrarLoader();
+        try {
+            const res = await fetch(`${API}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                document.getElementById('login-error').textContent = data.error;
+                document.getElementById('login-error').classList.remove('hidden');
+                return;
+            }
+
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('usuario', JSON.stringify({ id: data.userId, username: data.username }));
+            token = data.token;
+            usuarioActual = { id: data.userId, username: data.username };
+
+            mostrarApp();
+            cargarGrupos();
+        } catch (err) {
+            console.error(err);
+        } finally {
+            ocultarLoader();
+        }
+    }
+
+    async function register(e) {
+        e.preventDefault();
+        const email = document.getElementById('register-email').value;
+        const username = document.getElementById('register-username').value;
+        const password = document.getElementById('register-password').value;
+
+        mostrarLoader();
+        try {
+            const res = await fetch(`${API}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, username })
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                document.getElementById('register-error').textContent = data.error;
+                document.getElementById('register-error').classList.remove('hidden');
+                return;
+            }
+
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('usuario', JSON.stringify({ id: data.userId, username: data.username }));
+            token = data.token;
+            usuarioActual = { id: data.userId, username: data.username };
+
+            mostrarApp();
+            cargarGrupos();
+        } catch (err) {
+            console.error(err);
+        } finally {
+            ocultarLoader();
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+        token = null;
+        grupoActual = null;
+        mostrarLogin();
+    }
+
+    // ===== VISTAS =====
+    function mostrarApp() {
+        document.getElementById('pagina-login').classList.add('hidden');
+        document.getElementById('pagina-app').classList.remove('hidden');
+        document.getElementById('usuario-info').textContent = usuarioActual.username;
+    }
+
+    function irAMisGrupos() {
+        document.getElementById('vista-mis-grupos').classList.remove('hidden');
+        document.getElementById('vista-grupo').classList.add('hidden');
+    }
+
+    // ===== GRUPOS =====
+    async function cargarGrupos() {
+        mostrarLoader();
+        try {
+            const res = await fetch(`${API}/grupos`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const grupos = await res.json();
+            const grid = document.getElementById('grid-grupos');
+            grid.innerHTML = '';
+
+            if (grupos.length === 0) {
+                document.getElementById('sin-grupos').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('sin-grupos').classList.add('hidden');
+
+            grupos.forEach((grupo, idx) => {
+                const colores = tarjetaColores[idx % tarjetaColores.length];
+                const card = document.createElement('div');
+                card.className = `bg-gradient-to-br ${colores} border border-gray-700 rounded-lg p-6 hover:border-gray-500 transition transform hover:scale-105 cursor-pointer`;
+                card.onclick = () => entrarGrupo(grupo.id, grupo);
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold mb-1">${grupo.nombre}</h3>
+                            <p class="text-gray-300 text-sm">📋 ${grupo.codigo_invitacion}</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">${grupo.descripcion || 'Sin descripción'}</p>
+                `;
+                grid.appendChild(card);
+            });
+        } catch (err) {
+            console.error(err);
+        } finally {
+            ocultarLoader();
+        }
+    }
+
+    async function crearGrupo(e) {
+        e.preventDefault();
+        const nombre = document.getElementById('input-nombre-grupo').value;
+        const descripcion = document.getElementById('input-desc-grupo').value;
+
+        mostrarLoader();
+        try {
+            const res = await fetch(`${API}/grupos`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ nombre, descripcion })
+            });
+
+            if (res.ok) {
+                cerrarModalCrear();
+                document.getElementById('input-nombre-grupo').value = '';
+                document.getElementById('input-desc-grupo').value = '';
+                cargarGrupos();
+            }
+        } catch (err) {
+            console.error(err);
+        } finally {
+            ocultarLoader();
+        }
+    }
+
+    async function unirseAlGrupo(e) {
+        e.preventDefault();
+        const codigo = document.getElementById('input-codigo-unirse').value;
+
+        mostrarLoader();
+        try {
+            const res = await fetch(`${API}/grupos/unirse`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ codigo })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                cerrarModalUnirse();
+                document.getElementById('input-codigo-unirse').value = '';
+                cargarGrupos();
+            } else {
+                alert(data.error);
+            }
+        } catch (err) {
+            console.error(err);
+        } finally {
+            ocultarLoader();
+        }
+    }
+
+    async function entrarGrupo(grupoId, grupoData) {
+        grupoActual = grupoId;
+        document.getElementById('nombre-grupo').textContent = grupoData.nombre;
+        document.getElementById('codigo-grupo').textContent = grupoData.codigo_invitacion;
+        document.getElementById('codigo-invitacion').value = grupoData.codigo_invitacion;
+
+        document.getElementById('vista-mis-grupos').classList.add('hidden');
+        document.getElementById('vista-grupo').classList.remove('hidden');
+
+        // Verificar si es admin
+        mostrarLoader();
+        try {
+            await cargarPartidos();
+            await cargarRanking();
+        } finally {
+            ocultarLoader();
+        }
+    }
+
+    // ===== PARTIDOS =====
+    async function cargarPartidos() {
+        try {
+            const res = await fetch(`${API}/grupos/${grupoActual}/partidos`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const partidos = await res.json();
+            const pronosticsRes = await fetch(`${API}/grupos/${grupoActual}/mis-pronosticos`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const misPronos = await pronosticsRes.json();
+
+            const lista = document.getElementById('lista-partidos');
+            lista.innerHTML = '';
+
+            // Agrupar por fase
+            const porFase = {};
+            partidos.forEach(p => {
+                if (!porFase[p.fase]) porFase[p.fase] = [];
+                porFase[p.fase].push(p);
+            });
+
+            Object.keys(porFase).forEach(fase => {
+                const seccion = document.createElement('div');
+                seccion.className = 'border-t border-gray-700 pt-6 mt-6';
+                seccion.innerHTML = `<h3 class="text-lg font-bold text-blue-400 mb-4">⚽ ${fase}</h3>`;
+
+                porFase[fase].forEach(partido => {
+                    const pronostico = misPronos.find(p => p.partido_id === partido.id);
+                    const bloqueado = new Date(partido.fecha_hora) < new Date();
+                    const fecha = new Date(partido.fecha_hora).toLocaleString('es-AR');
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-gray-800 border border-gray-700 rounded-lg p-4 mb-4';
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <p class="text-gray-400 text-sm">🗓️ ${fecha}</p>
+                                <div class="flex items-center gap-3 mt-2">
+                                    <div class="flex-1">
+                                        <p class="font-bold">${partido.equipo_local}</p>
+                                    </div>
+                                    <div class="text-gray-500 text-sm">vs</div>
+                                    <div class="flex-1 text-right">
+                                        <p class="font-bold">${partido.equipo_visitante}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            ${bloqueado ? '<div class="bg-red-600/20 text-red-400 px-2 py-1 rounded text-xs">🔒 Bloqueado</div>' : ''}
+                        </div>
+
+                        ${partido.estado === 'finalizado' ? `
+                            <div class="bg-green-600/20 border border-green-600/50 rounded p-2 mb-3 text-center">
+                                <p class="text-green-400 font-bold">${partido.goles_local} - ${partido.goles_visitante}</p>
+                            </div>
+                        ` : ''}
+
+                        <div class="flex items-end gap-2">
+                            <input type="number" value="${pronostico?.pred_goles_local || ''}" placeholder="0" 
+                                ${bloqueado ? 'disabled' : ''} 
+                                class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-center text-sm ${bloqueado ? 'opacity-50' : ''}">
+                            <div class="text-gray-500 font-bold">-</div>
+                            <input type="number" value="${pronostico?.pred_goles_visitante || ''}" placeholder="0" 
+                                ${bloqueado ? 'disabled' : ''} 
+                                class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-center text-sm ${bloqueado ? 'opacity-50' : ''}">
+                            <button onclick="guardarPronostico(${partido.id}, this)" ${bloqueado ? 'disabled' : ''} 
+                                class="px-3 py-1 rounded text-sm font-bold ${bloqueado ? 'bg-gray-700 text-gray-500 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}">
+                                ${bloqueado ? '✓' : 'Guardar'}
+                            </button>
+                        </div>
+
+                        ${pronostico?.puntos_ganados !== null && pronostico?.puntos_ganados !== undefined ? `
+                            <div class="mt-2 p-2 bg-blue-600/20 rounded text-center text-xs">
+                                Puntos: <span class="font-bold text-blue-400">${pronostico.puntos_ganados}</span>
+                            </div>
+                        ` : ''}
+                    `;
+                    seccion.appendChild(card);
+                });
+
+                lista.appendChild(seccion);
+            });
+
+            // Llenar dropdown admin
+            const select = document.getElementById('select-partido-admin');
+            select.innerHTML = '<option>Selecciona un partido</option>';
+            partidos.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p.id;
+                option.textContent = `${p.equipo_local} vs ${p.equipo_visitante}`;
+                select.appendChild(option);
+            });
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function guardarPronostico(partidoId, btn) {
+        const inputs = btn.parentElement.querySelectorAll('input[type="number"]');
+        const pred_goles_local = parseInt(inputs[0].value) || 0;
+        const pred_goles_visitante = parseInt(inputs[1].value) || 0;
+
+        mostrarLoader();
+        try {
+            await fetch(`${API}/pronosticos`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    grupoId: grupoActual,
+                    partidoId,
+                    pred_goles_local,
+                    pred_goles_visitante
+                })
+            });
+
+            await cargarPartidos();
+        } catch (err) {
+            console.error(err);
+        } finally {
+            ocultarLoader();
+        }
+    }
+
+    // ===== RANKING =====
+    async function cargarRanking() {
+        try {
+            const res = await fetch(`${API}/grupos/${grupoActual}/ranking`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const ranking = await res.json();
+            const tabla = document.getElementById('tabla-ranking');
+            tabla.innerHTML = '';
+
+            ranking.forEach((usuario, idx) => {
+                const medals = ['🥇', '🥈', '🥉'];
+                const medal = medals[idx] || (idx + 1);
+
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-700/50';
+                row.innerHTML = `
+                    <td class="px-6 py-4 text-lg">${medal}</td>
+                    <td class="px-6 py-4 font-bold">${usuario.username}</td>
+                    <td class="px-6 py-4 text-right font-bold text-blue-400">${usuario.puntos_grupo} pts</td>
+                `;
+                tabla.appendChild(row);
+            });
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function cargarResultado() {
+        const partidoId = document.getElementById('select-partido-admin').value;
+        const golesLocal = parseInt(document.getElementById('goles-local-admin').value) || 0;
+        const golesVisitante = parseInt(document.getElementById('goles-visitante-admin').value) || 0;
+
+        if (!partidoId) {
+            alert('Selecciona un partido');
+            return;
+        }
+
+        mostrarLoader();
+        try {
+            // Aquí iría la lógica para actualizar resultado
+            alert('Función pendiente de implementar en backend');
+        } finally {
+            ocultarLoader();
+        }
+    }
+
+    // ===== TABS =====
+    function cambiarTab(tabId) {
+        document.querySelectorAll('[id^="tab-"]').forEach(t => t.classList.add('hidden'));
+        document.querySelectorAll('[id^="btn-tab-"]').forEach(b => {
+            b.classList.remove('border-blue-500');
+            b.classList.add('border-transparent');
+        });
+
+        document.getElementById(tabId).classList.remove('hidden');
+        document.getElementById(`btn-${tabId}`).classList.add('border-blue-500');
+    }
+
+    // ===== MODALES =====
+    function abrirModalCrear() {
+        document.getElementById('modal-crear').classList.remove('hidden');
+    }
+
+    function cerrarModalCrear() {
+        document.getElementById('modal-crear').classList.add('hidden');
+    }
+
+    function abrirModalUnirse() {
+        document.getElementById('modal-unirse').classList.remove('hidden');
+    }
+
+    function cerrarModalUnirse() {
+        document.getElementById('modal-unirse').classList.add('hidden');
+    }
+
+    // ===== UTILIDADES =====
+    function mostrarLoader() {
+        document.getElementById('loader').classList.remove('hidden');
+    }
+
+    function ocultarLoader() {
+        document.getElementById('loader').classList.add('hidden');
+    }
+
+    function copiarCodigo() {
+        const codigo = document.getElementById('codigo-invitacion').value;
+        navigator.clipboard.writeText(codigo);
+        alert('Código copiado: ' + codigo);
+    }
+
+    // Cerrar modales al hacer click afuera
+    document.addEventListener('click', (e) => {
+        if (e.target.id === 'modal-crear') cerrarModalCrear();
+        if (e.target.id === 'modal-unirse') cerrarModalUnirse();
+    });
+</script>
+
+</body>
+</html>
